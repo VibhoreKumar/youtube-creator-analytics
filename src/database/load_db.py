@@ -8,7 +8,14 @@ import pandas as pd
 from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
+connection_params = get_supabase_connection_params()
 
+st.write("Host:", connection_params["host"])
+st.write("Port:", connection_params["port"])
+st.write("Database:", connection_params["database"])
+st.write("User:", connection_params["user"])
+
+engine = get_engine(connection_params)
 
 def get_engine(connection_params):
     """Create a secure SQLAlchemy connection to Supabase."""
