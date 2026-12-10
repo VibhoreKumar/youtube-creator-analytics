@@ -9,18 +9,29 @@ from sqlalchemy import create_engine, text
 from sqlalchemy.engine import URL
 
 
+
 def get_engine(connection_params):
-    """Builds a SQLAlchemy engine from connection pieces - reused anywhere
-    we need to talk to the database."""
+    """Create a secure SQLAlchemy connection to Supabase."""
+
     db_url = URL.create(
         drivername="postgresql+psycopg2",
         username=connection_params["user"],
         password=connection_params["password"],
         host=connection_params["host"],
-        port=connection_params["port"],
+        port=int(connection_params["port"]),
         database=connection_params["database"],
     )
-    return create_engine(db_url)
+
+    engine = create_engine(
+        db_url,
+        connect_args={
+            "sslmode": "require",
+            "connect_timeout": 10,
+        },
+        pool_pre_ping=True,
+    )
+
+    return engine
 
 
 def load_creators_into_db(csv_path, connection_params):
